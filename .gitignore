@@ -20,3 +20,7 @@ backend/vector_stores/
 # Editor / OS
 .vscode/
 .DS_Store
+.venv/
+backend/.venv/
+vector_stores/
+backend/__pycache__/
