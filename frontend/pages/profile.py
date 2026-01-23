@@ -38,7 +38,7 @@ def render_profile_page():
         # Role badge
         role_badges = {
             "superadmin": {"icon": "👑", "color": "gold"},
-            "admin": {"icon": "🛠️", "color": "blue"},
+            "admin": {"icon": "", "color": "blue"},
             "user": {"icon": "👤", "color": "green"}
         }
         

@@ -2,7 +2,7 @@ from pydantic import BaseModel, Field
 from typing import Optional, List, Dict, Any
 
 class ChatRequest(BaseModel):
-    document_id: int = Field(..., description="ID of the document to chat with")
+    document_id: int = Field(..., description="ID of the document to chat with (0 = all available documents)")
     query: str = Field(..., min_length=1, max_length=1000, description="User's question")
     stream: Optional[bool] = Field(True, description="Whether to stream the response")
 

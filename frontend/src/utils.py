@@ -64,7 +64,7 @@ def get_role_icon(role: str) -> str:
     """Get icon for user role"""
     icons = {
         "superadmin": "👑",
-        "admin": "🛠️",
+        "admin": "",
         "user": "👤"
     }
     return icons.get(role.lower(), "👤")

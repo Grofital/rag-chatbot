@@ -157,10 +157,16 @@ def retrieve_context(
     threshold: float = 0.01
 ) -> List[Dict[str, Any]]:
     store = get_vector_store(document_id)
-    results: List[Tuple[Document, float]] = store.similarity_search_with_score(
-        query,
-        k=top_k
-    )
+    try:
+        results: List[Tuple[Document, float]] = store.similarity_search_with_score(
+            query,
+            k=top_k
+        )
+    except Exception as exc:
+        # Handle missing or corrupt local index state
+        logger.warning(f"Vector store query failed for doc {document_id}: {exc}")
+        reset_vector_store(document_id)
+        return []
 
     context_chunks: List[Dict[str, Any]] = []
     seen_hashes = set()

@@ -144,7 +144,7 @@ def render_upload_page():
                 st.session_state.page = "chat"
                 st.rerun()
         with col2:
-            if st.button("📚 View Documents", key="btn_docs", use_container_width=True):
+            if st.button(" View Documents", key="btn_docs", use_container_width=True):
                 st.session_state.page = "documents"
                 st.rerun()
         with col3:

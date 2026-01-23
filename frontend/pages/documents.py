@@ -12,7 +12,7 @@ def render_documents_page():
     role = user.get('role', 'user').lower()
     user_id = user.get('user_id')
     
-    st.markdown("## 📚 All Documents")
+    st.markdown("##  All Documents")
     
     # Get API client
     api_client = st.session_state.get("api_client")
@@ -57,56 +57,28 @@ def render_documents_page():
                 st.caption(f"Uploaded by: {doc.get('uploaded_by_username', 'Unknown')}")
             
             with col2:
-                # Status button
                 doc_id = doc.get('id')
-                if doc_id and st.button("📊 Status", key=f"status_{doc_id}", use_container_width=True):
-                    status_info = api_client.get_document_status(doc_id)
-                    if status_info and 'data' in status_info:
-                        st.info(f"Status: {status_info['data'].get('status', 'unknown')}")
-            
+
             with col3:
-                # Edit button (if owner)
+                # Retry ingestion button (superadmin can retry any; admin only own)
                 is_owner = doc.get('uploaded_by_id') == user_id
                 doc_id = doc.get('id')
-                
-                if (role in ["superadmin", "admin"]) and is_owner and doc_id:
-                    if st.button("✏️ Edit", key=f"edit_{doc_id}", use_container_width=True):
-                        st.session_state.editing_doc = doc_id
-                    
-                    # Show edit options if selected
-                    if st.session_state.get('editing_doc') == doc_id:
-                        st.markdown("---")
-                        st.markdown(f"**Edit Options for {doc.get('title')}**")
-                        col_opt1, col_opt2, col_opt3 = st.columns(3)
-                        with col_opt1:
-                            if st.button("Retry Ingestion", key=f"retry_{doc_id}", use_container_width=True):
-                                with st.spinner("Retrying ingestion..."):
-                                    result = api_client.retry_ingestion(doc_id)
-                                    if result and result.get('success'):
-                                        st.success("Ingestion retry started")
-                                        st.session_state.editing_doc = None
-                                        st.rerun()
-                                    else:
-                                        st.error("Failed to retry ingestion")
-                        with col_opt2:
-                            if st.button("Create Embeddings", key=f"embed_{doc_id}", use_container_width=True):
-                                with st.spinner("Creating embeddings..."):
-                                    result = api_client.make_request("POST", f"/api/v1/documents/{doc_id}/embed")
-                                    if result and result.get('success'):
-                                        st.success("Embeddings created")
-                                        st.session_state.editing_doc = None
-                                        st.rerun()
-                                    else:
-                                        st.error("Failed to create embeddings")
-                        with col_opt3:
-                            if st.button("Status", key=f"status_inline_{doc_id}", use_container_width=True):
-                                status_info = api_client.get_document_status(doc_id)
-                                if status_info and 'data' in status_info:
-                                    st.info(f"Status: {status_info['data'].get('status', 'unknown')}")
+                can_retry = (role == "superadmin") or (role == "admin" and is_owner)
+
+                if can_retry and doc_id:
+                    if st.button("Retry Ingestion", key=f"retry_{doc_id}", use_container_width=True):
+                        with st.spinner("Retrying ingestion..."):
+                            result = api_client.retry_ingestion(doc_id)
+                            if result and result.get('success'):
+                                st.success("Ingestion retry started")
+                                st.rerun()
+                            else:
+                                st.error("Failed to retry ingestion")
 
             with col4:
-                # Delete button (if owner)
-                if (role in ["superadmin", "admin"]) and is_owner and doc_id:
+                # Delete button (superadmin can delete any; admin only own)
+                can_delete = (role == "superadmin") or (role == "admin" and is_owner)
+                if can_delete and doc_id:
                     if st.button("🗑️ Delete", key=f"delete_{doc_id}", type="secondary", use_container_width=True):
                         # Confirmation dialog
                         if st.session_state.get(f"confirm_delete_{doc_id}", False):

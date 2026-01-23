@@ -12,13 +12,13 @@ def render_sidebar():
     username = user.get('username', 'User')
     
     # Sidebar header with user info
-    st.sidebar.markdown("# 🤖 PDF AI Chatbot")
+    st.sidebar.markdown("# ARTIKLE")
     st.sidebar.markdown("---")
     
     # Role badges
     role_badges = {
         "superadmin": "👑 Superadmin",
-        "admin": "🛠️ Admin", 
+        "admin": " Admin", 
         "user": "👤 User"
     }
     
@@ -37,7 +37,7 @@ def render_sidebar():
                 st.session_state.page = "chat"
                 st.rerun()
         with col2:
-            if st.button("📚 Docs", key="nav_documents", use_container_width=True):
+            if st.button(" Docs", key="nav_documents", use_container_width=True):
                 st.session_state.page = "documents"
                 st.rerun()
     
@@ -80,4 +80,4 @@ def render_sidebar():
     
     # Footer
     st.sidebar.markdown("---")
-    st.sidebar.caption("v1.0.0 • Built with Streamlit 🚀")
+    st.sidebar.caption("GROFITAL CONSULTING LLP")

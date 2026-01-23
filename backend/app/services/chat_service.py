@@ -20,8 +20,8 @@ class ChatService:
     """
     
     # Production safety limits (hard-coded, non-negotiable)
-    MAX_TOP_K = 10
-    MAX_CONTEXT_TOKENS = 4000
+    MAX_TOP_K = 5
+    MAX_CONTEXT_TOKENS = 1000
     MAX_ANSWER_TOKENS = 1000
     
     def __init__(self):
@@ -88,7 +88,11 @@ class ChatService:
             
             # Add chunk with citation format: [doc: ABC | page: 12 | chunk: 5]
             page_info = f" | page: {chunk['page_number']}" if chunk.get("page_number") else ""
-            citation = f"[chunk: {chunk['chunk_index']}{page_info}]"
+            doc_title = chunk.get("document_title")
+            doc_info = f" | doc: {doc_title}" if doc_title else ""
+            if not doc_info and chunk.get("document_id") is not None:
+                doc_info = f" | doc_id: {chunk['document_id']}"
+            citation = f"[chunk: {chunk['chunk_index']}{page_info}{doc_info}]"
             
             assembled_text += f"{citation}\n{chunk_text}\n\n"
             total_tokens += chunk_tokens
@@ -124,7 +128,7 @@ Please inform the user that no relevant information was found in the document.
 Answer:"""
         
         # Optimized prompt for Mistral
-        prompt = f"""You are a helpful assistant that answers questions ONLY using the provided document context.
+        prompt = f"""You are a helpful assistant that answers questions in detail ONLY using the provided document context.
 
 CRITICAL RULES:
 1. Use ONLY the information provided in the document below
@@ -132,6 +136,7 @@ CRITICAL RULES:
 3. Always cite which chunk you used: [chunk: X]
 4. Be concise and factual
 5. Do not make up information
+6. give me the answers in bullet points if there are multiple answers
 
 ---
 DOCUMENT CONTEXT:

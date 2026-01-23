@@ -52,7 +52,7 @@ def main():
             render_sidebar()
     
     # Main content area
-    st.title("🤖 PDF AI Chatbot")
+    st.title("ARTIKLE by GROFITAL CONSULTING LLP")
     
     # Check authentication
     if not st.session_state.authenticated:
@@ -87,19 +87,7 @@ def show_login_page():
     col1, col2, col3 = st.columns([1, 2, 1])
     with col2:
         st.info("""
-        **Demo Credentials:**
-        
-        👑 **Superadmin**
-        - Username: `superadmin`
-        - Password: `admin123`
-        
-        🛠️ **Admin**
-        - Username: `admin`
-        - Password: `admin123`
-        
-        👤 **User**
-        - Username: `user`
-        - Password: `user123`
+        GROFITAL CONSULTING LLP
         """)
 
 def show_main_content():
@@ -109,7 +97,7 @@ def show_main_content():
     if user:
         # Don't show welcome message for all pages, just on chat/home
         if st.session_state.page == "chat":
-            st.markdown(f"### Welcome back, {user.get('username', 'User')}! 👋")
+            st.markdown(f"### Welcome back, {user.get('username', 'User')}! ")
         
         # Display page content
         if st.session_state.page == "chat":

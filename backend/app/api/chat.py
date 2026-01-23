@@ -1,7 +1,7 @@
 from fastapi import APIRouter, Depends, HTTPException, status, Request
 from fastapi.responses import StreamingResponse
 from sqlalchemy.orm import Session
-from typing import Optional, AsyncGenerator
+from typing import Optional, AsyncGenerator, List
 import json
 import time
 import asyncio
@@ -69,11 +69,48 @@ async def stream_chat_response(
         
         # ======= B3: Retrieval (semantic search) =======
         logger.info(f"[B3] Retrieving context (top_k=10)...")
-        context_chunks = chat_service.retrieve_context(
-            document_id=document_id,
-            query=query,
-            top_k=10  # Hard limit
-        )
+        context_chunks = []
+        source_documents: List[Document] = []
+
+        if document_id == 0:
+            docs_query = db.query(Document).filter(Document.status == "ready")
+            if current_user.role == UserRole.USER:
+                docs_query = docs_query.filter(Document.is_public == True)
+            elif current_user.role == UserRole.ADMIN:
+                docs_query = docs_query.filter(
+                    (Document.is_public == True) |
+                    (Document.uploaded_by_id == current_user.id)
+                )
+            source_documents = docs_query.all()
+
+            # Pull a small number of chunks per document to keep latency low
+            for doc in source_documents:
+                doc_chunks = chat_service.retrieve_context(
+                    document_id=doc.id,
+                    query=query,
+                    top_k=3
+                )
+                for chunk in doc_chunks:
+                    chunk["document_id"] = doc.id
+                    chunk["document_title"] = doc.title or doc.original_filename
+                context_chunks.extend(doc_chunks)
+
+            context_chunks.sort(
+                key=lambda c: (
+                    -c.get("similarity_score", 0.0),
+                    c.get("document_id", 0),
+                    c.get("chunk_index", 0)
+                )
+            )
+        else:
+            context_chunks = chat_service.retrieve_context(
+                document_id=document_id,
+                query=query,
+                top_k=10  # Hard limit
+            )
+            for chunk in context_chunks:
+                chunk["document_id"] = document_id
+
         logger.info(f"[B3] Retrieved {len(context_chunks)} chunks")
         
         # ======= B4: Context assembly =======
@@ -131,16 +168,21 @@ async def stream_chat_response(
         # ======= B7: Store chat history =======
         logger.info(f"[B7] Storing chat history...")
         try:
-            chat_persistence.save_chat(
-                db=db,
-                user_id=current_user.id,
-                document_id=document_id,
-                question=query,
-                response=full_response,
-                relevance_score=context_chunks[0]["similarity_score"] if context_chunks else 0.0,
-                context_chunks=len(context_chunks)
-            )
-            logger.info(f"[B7] Chat history saved ✓")
+            persist_doc_id = document_id
+            if document_id == 0:
+                persist_doc_id = context_chunks[0]["document_id"] if context_chunks else None
+
+            if persist_doc_id is not None:
+                chat_persistence.save_chat(
+                    db=db,
+                    user_id=current_user.id,
+                    document_id=persist_doc_id,
+                    question=query,
+                    response=full_response,
+                    relevance_score=context_chunks[0]["similarity_score"] if context_chunks else 0.0,
+                    context_chunks=len(context_chunks)
+                )
+                logger.info(f"[B7] Chat history saved ✓")
         except Exception as e:
             logger.warning(f"[B7] Failed to save chat history: {e}")
         
@@ -153,6 +195,8 @@ async def stream_chat_response(
                 "sources": [
                     {
                         "chunk_id": c["chunk_id"],
+                        "document_id": c.get("document_id"),
+                        "document_title": c.get("document_title"),
                         "page": c.get("page_number"),
                         "similarity": c["similarity_score"],
                         "text_preview": c["text"][:100] + "..."
@@ -212,35 +256,50 @@ async def chat_stream(
     """
     
     # Validate document exists and user has access
-    document = db.query(Document).filter(Document.id == request.document_id).first()
-    
-    if not document:
-        raise HTTPException(
-            status_code=status.HTTP_404_NOT_FOUND,
-            detail="Document not found"
-        )
-    
-    # Check permissions
-    if not document.is_public and current_user.role == UserRole.USER:
-        raise HTTPException(
-            status_code=status.HTTP_403_FORBIDDEN,
-            detail="You don't have permission to chat with this document"
-        )
-    
-    if (document.is_public == False and 
-        current_user.role == UserRole.ADMIN and 
-        document.uploaded_by_id != current_user.id):
-        raise HTTPException(
-            status_code=status.HTTP_403_FORBIDDEN,
-            detail="You don't have permission to chat with this document"
-        )
-    
-    # Check if document is ready
-    if document.status != "ready":
-        raise HTTPException(
-            status_code=status.HTTP_400_BAD_REQUEST,
-            detail=f"Document not ready for chat (status: {document.status})"
-        )
+    if request.document_id != 0:
+        document = db.query(Document).filter(Document.id == request.document_id).first()
+        
+        if not document:
+            raise HTTPException(
+                status_code=status.HTTP_404_NOT_FOUND,
+                detail="Document not found"
+            )
+        
+        # Check permissions
+        if not document.is_public and current_user.role == UserRole.USER:
+            raise HTTPException(
+                status_code=status.HTTP_403_FORBIDDEN,
+                detail="You don't have permission to chat with this document"
+            )
+        
+        if (document.is_public == False and 
+            current_user.role == UserRole.ADMIN and 
+            document.uploaded_by_id != current_user.id):
+            raise HTTPException(
+                status_code=status.HTTP_403_FORBIDDEN,
+                detail="You don't have permission to chat with this document"
+            )
+        
+        # Check if document is ready
+        if document.status != "ready":
+            raise HTTPException(
+                status_code=status.HTTP_400_BAD_REQUEST,
+                detail=f"Document not ready for chat (status: {document.status})"
+            )
+    else:
+        docs_query = db.query(Document).filter(Document.status == "ready")
+        if current_user.role == UserRole.USER:
+            docs_query = docs_query.filter(Document.is_public == True)
+        elif current_user.role == UserRole.ADMIN:
+            docs_query = docs_query.filter(
+                (Document.is_public == True) |
+                (Document.uploaded_by_id == current_user.id)
+            )
+        if docs_query.count() == 0:
+            raise HTTPException(
+                status_code=status.HTTP_404_NOT_FOUND,
+                detail="No documents available for chat"
+            )
     
     # Input validation: question length + rate limiting checked by middleware
     if len(request.query) < 3 or len(request.query) > 1000:

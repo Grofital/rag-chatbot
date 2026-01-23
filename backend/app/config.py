@@ -30,7 +30,7 @@ class Settings:
     GEMINI_RETRY_MAX: int = int(os.getenv("GEMINI_RETRY_MAX", "3"))
     GEMINI_RETRY_BACKOFF_SECONDS: float = float(os.getenv("GEMINI_RETRY_BACKOFF_SECONDS", "1.5"))
     GEMINI_EMBEDDING_MODEL: str = os.getenv("GEMINI_EMBEDDING_MODEL", "text-embedding-004")
-    CHUNK_SIZE: int = int(os.getenv("CHUNK_SIZE", "1600"))
+    CHUNK_SIZE: int = int(os.getenv("CHUNK_SIZE", "800"))
     CHUNK_OVERLAP: int = int(os.getenv("CHUNK_OVERLAP", "100"))
     GEMINI_EMBED_BATCH_SIZE: int = int(os.getenv("GEMINI_EMBED_BATCH_SIZE", "8"))
     GEMINI_EMBED_WORKERS: int = int(os.getenv("GEMINI_EMBED_WORKERS", "4"))

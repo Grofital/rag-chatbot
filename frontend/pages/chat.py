@@ -151,7 +151,7 @@ def render_chat_page():
     
     col1, col2 = st.columns([1, 4])
     with col1:
-        st.markdown("## 💬")
+        st.markdown("## ")
     with col2:
         st.markdown("# Chat with Documents")
     
@@ -163,10 +163,11 @@ def render_chat_page():
         st.error("API client not initialized. Please refresh the page.")
         return
     
-    # Add refresh button
-    if st.button("🔄 Refresh Documents", key="refresh_docs"):
-        st.rerun()
-    
+    # Refresh button (admins only)
+    if role != "user":
+        if st.button("🔄 Refresh Documents", key="refresh_docs"):
+            st.rerun()
+
     # Fetch chatable documents (processed only)
     with st.spinner("Loading available documents..."):
         response = api_client.get_chatable_documents()
@@ -196,88 +197,102 @@ def render_chat_page():
     
     # LEFT COLUMN: Document Selection
     with col_left:
-        st.markdown("### 📚 Available Documents")
-        
+        if role != "user":
+            st.markdown("###  Available Documents")
+        else:
+            st.empty()
+
         # Filter and sort documents
         available_docs = sorted(documents, key=lambda x: x.get('title', '').lower())
-        
-        # Create document selector
-        doc_options = []
-        for doc in available_docs:
-            icon = "🌐" if doc.get('is_public', True) else "🔒"
-            # Check document processing status
-            status_map = {
-                "ready": "✅",
-                "processing": "⏳",
-                "pending": "⏳",
-                "failed": "❌"
-            }
-            status = status_map.get(doc.get('status', 'pending'), "❓")
-            doc_options.append({
-                "label": f"{icon} {doc['title']} {status}",
-                "value": doc['id'],
-                "doc": doc
-            })
-        
-        # Document selection
-        selected_option = st.selectbox(
-            "Select document:",
-            options=[opt["label"] for opt in doc_options],
-            key="doc_selector",
-            label_visibility="collapsed"
-        )
-        
-        # Get selected document
-        selected_opt = next((opt for opt in doc_options if opt["label"] == selected_option), None)
-        
-        if selected_opt:
-            selected_doc = selected_opt["doc"]
-            selected_doc_id = selected_opt["value"]
-            
-            # Show document info
-            st.divider()
-            st.markdown("**📄 Document Info**")
-            
-            col_info1, col_info2 = st.columns(2)
-            with col_info1:
-                st.metric("Pages", selected_doc.get('pages', 'N/A'))
-            with col_info2:
-                st.metric("Size", f"{selected_doc.get('file_size_kb', 0)/1024:.1f}MB" if selected_doc.get('file_size_kb', 0) > 1024 else f"{selected_doc.get('file_size_kb', 0)}KB")
-            
-            # Show access info
-            access_type = "🌐 Public" if selected_doc.get('is_public', True) else "🔒 Private"
-            st.caption(f"**Access:** {access_type}")
-            
-            # Show processing status with details
-            doc_status = selected_doc.get('status', 'pending')
-            status_messages = {
-                "ready": "✅ Ready for chat",
-                "processing": "⏳ Processing (may take a minute)...",
-                "pending": "⏳ Waiting to process...",
-                "failed": "❌ Processing failed"
-            }
-            
-            if doc_status == "ready":
-                st.success(status_messages.get(doc_status, "Status unknown"))
-            elif doc_status == "failed":
-                st.error(status_messages.get(doc_status, "Status unknown"))
-                error_msg = selected_doc.get('processing_error')
-                if error_msg:
-                    st.caption(f"Error: {error_msg}")
-            else:
-                st.warning(status_messages.get(doc_status, "Status unknown"))
-    
+
+        selected_opt = None
+        selected_doc = None
+        selected_doc_id = None
+
+        if role == "user":
+            selected_doc_id = 0
+        else:
+            # Create document selector
+            doc_options = []
+            for doc in available_docs:
+                icon = "??" if doc.get('is_public', True) else "??"
+                # Check document processing status
+                status_map = {
+                    "ready": "?",
+                    "processing": "?",
+                    "pending": "?",
+                    "failed": "?"
+                }
+                status = status_map.get(doc.get('status', 'pending'), "?")
+                doc_options.append({
+                    "label": f"{icon} {doc['title']} {status}",
+                    "value": doc['id'],
+                    "doc": doc
+                })
+
+            # Document selection
+            selected_option = st.selectbox(
+                "Select document:",
+                options=[opt["label"] for opt in doc_options],
+                key="doc_selector",
+                label_visibility="collapsed"
+            )
+
+            # Get selected document
+            selected_opt = next((opt for opt in doc_options if opt["label"] == selected_option), None)
+
+            if selected_opt:
+                selected_doc = selected_opt["doc"]
+                selected_doc_id = selected_opt["value"]
+
+                # Show document info
+                st.divider()
+                st.markdown("**?? Document Info**")
+
+                col_info1, col_info2 = st.columns(2)
+                with col_info1:
+                    st.metric("Pages", selected_doc.get('pages', 'N/A'))
+                with col_info2:
+                    st.metric("Size", f"{selected_doc.get('file_size_kb', 0)/1024:.1f}MB" if selected_doc.get('file_size_kb', 0) > 1024 else f"{selected_doc.get('file_size_kb', 0)}KB")
+
+                # Show access info
+                access_type = "?? Public" if selected_doc.get('is_public', True) else "?? Private"
+                st.caption(f"**Access:** {access_type}")
+
+                # Show processing status with details
+                doc_status = selected_doc.get('status', 'pending')
+                status_messages = {
+                    "ready": "? Ready for chat",
+                    "processing": "? Processing (may take a minute)...",
+                    "pending": "? Waiting to process...",
+                    "failed": "? Processing failed"
+                }
+
+                if doc_status == "ready":
+                    st.success(status_messages.get(doc_status, "Status unknown"))
+                elif doc_status == "failed":
+                    st.error(status_messages.get(doc_status, "Status unknown"))
+                    error_msg = selected_doc.get('processing_error')
+                    if error_msg:
+                        st.caption(f"Error: {error_msg}")
+                else:
+                    st.warning(status_messages.get(doc_status, "Status unknown"))
     # RIGHT COLUMN: Chat Interface
     with col_right:
-        if selected_opt is None:
-            st.info("Select a document from the left to start chatting.")
-            return
-        
-        doc_status = selected_doc.get('status', 'pending')
-        if doc_status != 'ready':
-            st.warning(f"⏳ Document is not ready for chat yet (status: {doc_status}). Please try again in a moment.")
-            return
-        
+        if role != "user":
+            if selected_opt is None:
+                st.info("Select a document from the left to start chatting.")
+                return
+            
+            doc_status = selected_doc.get('status', 'pending')
+            if doc_status != 'ready':
+                st.warning(f"? Document is not ready for chat yet (status: {doc_status}). Please try again in a moment.")
+                return
+        else:
+            if not available_docs:
+                st.info("No documents available for chat.")
+                return
+
         # Initialize chat history in session state
         chat_key = f"chat_history_{selected_doc_id}"
         if chat_key not in st.session_state:

@@ -47,7 +47,7 @@ def render_users_page():
                         status_icon = "✅" if user_data.get('is_active') else "❌"
                         role_icon = {
                             "superadmin": "👑",
-                            "admin": "🛠️",
+                            "admin": "",
                             "user": "👤"
                         }.get(user_data.get('role', 'user'), "👤")
                         

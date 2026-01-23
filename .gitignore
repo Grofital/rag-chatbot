@@ -24,3 +24,5 @@ backend/vector_stores/
 backend/.venv/
 vector_stores/
 backend/__pycache__/
+uploads/
+pdf_chatbot.db

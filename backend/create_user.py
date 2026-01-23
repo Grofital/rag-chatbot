@@ -93,7 +93,7 @@ def create_demo_users():
         print("👑 SUPERADMIN:")
         print("  Username: superadmin")
         print("  Password: admin123")
-        print("\n🛠️ ADMIN:")
+        print("\n ADMIN:")
         print("  Username: admin")
         print("  Password: admin123")
         print("\n👤 USER:")

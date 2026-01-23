@@ -17,7 +17,7 @@ def render_admin_page():
         st.error("⚠️ You need admin privileges to access this panel.")
         return
     
-    st.markdown("## 🛠️ Admin Panel")
+    st.markdown("##  Admin Panel")
     
     # Get API client
     api_client = st.session_state.get("api_client")
@@ -30,7 +30,7 @@ def render_admin_page():
         st.markdown("### Welcome, Superadmin! 👑")
         
         # Tabs for different admin functions
-        tab1, tab2, tab3, tab4 = st.tabs(["📊 Dashboard", "👥 Manage Users", "📚 Documents", "⚙️ Settings"])
+        tab1, tab2, tab3, tab4 = st.tabs(["📊 Dashboard", "👥 Manage Users", " Documents", "⚙️ Settings"])
         
         with tab1:
             render_dashboard(api_client)
@@ -39,7 +39,7 @@ def render_admin_page():
             render_user_management(api_client)
         
         with tab3:
-            st.markdown("#### 📚 Document Management")
+            st.markdown("####  Document Management")
             render_document_management(api_client)
         
         with tab4:
@@ -48,13 +48,13 @@ def render_admin_page():
     
     else:
         # Regular admin gets limited admin page
-        st.markdown("### Admin Panel 🛠️")
+        st.markdown("### Admin Panel ")
         st.markdown("Welcome, Admin! You have document management and basic user viewing permissions.")
         
-        tab1, tab2 = st.tabs(["📚 Documents", "👥 Users"])
+        tab1, tab2 = st.tabs([" Documents", "👥 Users"])
         
         with tab1:
-            st.markdown("#### 📚 Your Documents")
+            st.markdown("####  Your Documents")
             render_document_management(api_client)
         
         with tab2:
@@ -137,7 +137,7 @@ def render_user_list(api_client):
 def render_document_management(api_client):
     """Render document management interface"""
     
-    st.markdown("##### 📚 Document Management")
+    st.markdown("#####  Document Management")
     
     # Fetch documents
     with st.spinner("Loading documents..."):
