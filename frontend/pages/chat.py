@@ -148,6 +148,37 @@ def render_chat_page():
     
     # Professional page header
     st.set_page_config(page_title="Chat with Documents", layout="wide")
+
+    # Fixed bottom chat input styling
+    st.markdown(
+        """
+        <style>
+        .main .block-container {
+            padding-bottom: 7rem;
+        }
+        [data-testid="stChatInput"] {
+            position: fixed;
+            bottom: 0.75rem;
+            left: 50%;
+            transform: translateX(-50%);
+            width: min(1100px, calc(100% - 2rem));
+            max-width: 1100px;
+            z-index: 1000;
+            background: white;
+            padding: 0.5rem 0.75rem;
+            border-radius: 0.75rem;
+            box-shadow: 0 6px 24px rgba(0,0,0,0.08);
+        }
+        @media (max-width: 900px) {
+            [data-testid="stChatInput"] {
+                left: 50%;
+                width: calc(100% - 1.5rem);
+            }
+        }
+        </style>
+        """,
+        unsafe_allow_html=True
+    )
     
     col1, col2 = st.columns([1, 4])
     with col1:
@@ -450,6 +481,6 @@ def render_chat_page():
                     
                     **⏱️ Timing:**
                     - First byte: < 1 second (tokens start streaming)
-                    - Full response: 30-60 seconds (depends on model)
+                    - Full response: 30-60 seconds
                     - Sources shown after generation completes
                     """)

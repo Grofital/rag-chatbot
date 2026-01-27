@@ -31,15 +31,23 @@ def render_sidebar():
     
     # Common navigation items for all roles
     if role in ["superadmin", "admin", "user"]:
-        col1, col2 = st.sidebar.columns(2)
-        with col1:
-            if st.button("🤖 Chat", key="nav_chat", use_container_width=True):
+        if role == "user":
+            if st.sidebar.button("🤖 Chat", key="nav_chat", use_container_width=True):
                 st.session_state.page = "chat"
                 st.rerun()
-        with col2:
-            if st.button(" Docs", key="nav_documents", use_container_width=True):
+            if st.sidebar.button(" Docs", key="nav_documents", use_container_width=True):
                 st.session_state.page = "documents"
                 st.rerun()
+        else:
+            col1, col2 = st.sidebar.columns(2)
+            with col1:
+                if st.button("🤖 Chat", key="nav_chat", use_container_width=True):
+                    st.session_state.page = "chat"
+                    st.rerun()
+            with col2:
+                if st.button(" Docs", key="nav_documents", use_container_width=True):
+                    st.session_state.page = "documents"
+                    st.rerun()
     
     # Admin-only navigation
     if role in ["superadmin", "admin"]:
@@ -69,14 +77,21 @@ def render_sidebar():
     st.sidebar.markdown("---")
     st.sidebar.markdown("## 👤 Account")
     
-    col1, col2 = st.sidebar.columns(2)
-    with col1:
-        if st.button("👤 Profile", key="nav_profile", use_container_width=True):
+    if role == "user":
+        if st.sidebar.button("👤 Profile", key="nav_profile", use_container_width=True):
             st.session_state.page = "profile"
             st.rerun()
-    with col2:
-        if st.button("🚪 Logout", key="nav_logout", use_container_width=True, type="secondary"):
+        if st.sidebar.button("🚪 Logout", key="nav_logout", use_container_width=True, type="secondary"):
             logout_user()
+    else:
+        col1, col2 = st.sidebar.columns(2)
+        with col1:
+            if st.button("👤 Profile", key="nav_profile", use_container_width=True):
+                st.session_state.page = "profile"
+                st.rerun()
+        with col2:
+            if st.button("🚪 Logout", key="nav_logout", use_container_width=True, type="secondary"):
+                logout_user()
     
     # Footer
     st.sidebar.markdown("---")

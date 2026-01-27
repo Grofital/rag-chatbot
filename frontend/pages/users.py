@@ -73,9 +73,21 @@ def render_users_page():
                     with col4:
                         # Delete button (only for non-superadmin users)
                         if user_data.get('role') != "superadmin" and user_data.get('id') != st.session_state.current_user.get('user_id'):
-                            if st.button("Delete", key=f"delete_{user_data['id']}", 
+                            confirm_key = f"confirm_delete_user_{user_data['id']}"
+                            if st.button("Delete", key=f"delete_{user_data['id']}",
                                         type="secondary", use_container_width=True):
-                                st.warning(f"Delete user {user_data.get('username')}?")
+                                if st.session_state.get(confirm_key, False):
+                                    result = api_client.delete_user(user_data['id'])
+                                    if result and result.get("success"):
+                                        st.success("User deleted successfully.")
+                                        st.session_state[confirm_key] = False
+                                        st.rerun()
+                                    else:
+                                        detail = result.get("detail") if isinstance(result, dict) else None
+                                        st.error(detail or "Failed to delete user.")
+                                else:
+                                    st.warning(f"Click again to confirm delete for {user_data.get('username')}.")
+                                    st.session_state[confirm_key] = True
                     st.markdown("---")
     
     with tab2:

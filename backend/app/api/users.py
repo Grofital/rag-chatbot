@@ -3,6 +3,8 @@ from sqlalchemy.orm import Session
 from typing import List, Optional
 from app.database import get_db
 from app.models.user import User, UserRole
+from app.models.document import Document
+from app.models.chat_history import ChatHistory
 from app.schemas.user import User as UserSchema, UserCreate, UserUpdate
 from app.auth.dependencies import require_superadmin, require_admin, require_user
 from app.auth.utils import get_password_hash
@@ -290,7 +292,16 @@ async def delete_user(
             status_code=status.HTTP_404_NOT_FOUND,
             detail="User not found"
         )
-    
+
+    # Reassign user's documents to current superadmin to satisfy NOT NULL constraints
+    db.query(Document).filter(Document.uploaded_by_id == user_id).update(
+        {Document.uploaded_by_id: current_user.id},
+        synchronize_session=False
+    )
+
+    # Remove chat history rows tied to the user
+    db.query(ChatHistory).filter(ChatHistory.user_id == user_id).delete(synchronize_session=False)
+
     db.delete(user)
     db.commit()
     
