@@ -9,7 +9,7 @@ from pathlib import Path
 DEFAULTS = {
     "backend_url": "http://localhost:8000",
     "page_title": "PDF AI Chatbot",
-    "page_icon": "🤖",
+    "page_icon": "",
     "layout": "wide",
     "initial_sidebar_state": "expanded"
 }

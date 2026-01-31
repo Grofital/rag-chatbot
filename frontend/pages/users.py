@@ -2,6 +2,21 @@ import streamlit as st
 
 def render_users_page():
     """Render the user management page (superadmin only)"""
+
+    st.markdown(
+        """
+        <style>
+        div.stButton > button {
+            padding: 0.35rem 0.75rem;
+            min-height: 2.2rem;
+        }
+        hr {
+            margin: 0.75rem 0;
+        }
+        </style>
+        """,
+        unsafe_allow_html=True
+    )
     
     # Check authentication
     if not st.session_state.get("authenticated", False):
@@ -13,10 +28,10 @@ def render_users_page():
     
     # Only superadmin can manage users
     if role != "superadmin":
-        st.error("⚠️ You need superadmin privileges to manage users.")
+        st.error("You need superadmin privileges to manage users.")
         return
     
-    st.markdown("## 👥 User Management")
+    st.markdown("## User Management")
     
     # Get API client
     api_client = st.session_state.get("api_client")
@@ -25,7 +40,7 @@ def render_users_page():
         return
     
     # Tabs for different functions
-    tab1, tab2 = st.tabs(["📋 User List", "➕ Create User"])
+    tab1, tab2 = st.tabs(["User List", "Create User"])
     
     with tab1:
         st.markdown("### Existing Users")
@@ -40,20 +55,13 @@ def render_users_page():
             # Display users in a table
             for user_data in users:
                 with st.container():
-                    col1, col2, col3, col4 = st.columns([2, 1, 1, 1])
+                    col1, col2, col3, col4 = st.columns([2.2, 0.8, 1.0, 1.0], gap="small")
                     
                     with col1:
                         # User info
-                        status_icon = "✅" if user_data.get('is_active') else "❌"
-                        role_icon = {
-                            "superadmin": "👑",
-                            "admin": "",
-                            "user": "👤"
-                        }.get(user_data.get('role', 'user'), "👤")
-                        
                         st.markdown(f"**{user_data.get('username', 'Unknown')}**")
                         st.caption(f"{user_data.get('email', 'No email')}")
-                        st.caption(f"{role_icon} {user_data.get('role', 'user').title()} | {status_icon} {'Active' if user_data.get('is_active') else 'Inactive'}")
+                        st.caption(f"{user_data.get('role', 'user').title()} | {'Active' if user_data.get('is_active') else 'Inactive'}")
                     
                     with col2:
                         # Edit button (disabled for now)
@@ -67,7 +75,8 @@ def render_users_page():
                             # Toggle user status
                             result = api_client.toggle_user_active(user_data['id'])
                             if result and result.get("success"):
-                                st.success(f"User {current_status.lower()}d!")
+                                action = "deactivated" if current_status == "Deactivate" else "activated"
+                                st.success(f"User {action}.")
                                 st.rerun()
                     
                     with col4:
@@ -94,7 +103,7 @@ def render_users_page():
         st.markdown("### Create New User")
         
         with st.form("create_user_form"):
-            col1, col2 = st.columns(2)
+            col1, col2 = st.columns(2, gap="small")
             
             with col1:
                 email = st.text_input("Email", placeholder="user@example.com")
@@ -146,5 +155,5 @@ def render_users_page():
                         else:
                             st.error(detail)
                     else:
-                        st.success(f"✅ User {username} created successfully!")
+                        st.success(f"User {username} created successfully.")
                         st.rerun()

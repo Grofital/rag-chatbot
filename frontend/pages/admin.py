@@ -14,10 +14,10 @@ def render_admin_page():
     
     # Only admin and superadmin can access
     if role not in ["admin", "superadmin"]:
-        st.error("⚠️ You need admin privileges to access this panel.")
+        st.error("You need admin privileges to access this panel.")
         return
     
-    st.markdown("##  Admin Panel")
+    st.markdown("## Admin Panel")
     
     # Get API client
     api_client = st.session_state.get("api_client")
@@ -27,10 +27,10 @@ def render_admin_page():
     
     if role == "superadmin":
         # Superadmin gets full admin page with user management
-        st.markdown("### Welcome, Superadmin! 👑")
+        st.markdown("### Welcome, Superadmin!")
         
         # Tabs for different admin functions
-        tab1, tab2, tab3, tab4 = st.tabs(["📊 Dashboard", "👥 Manage Users", " Documents", "⚙️ Settings"])
+        tab1, tab2, tab3, tab4 = st.tabs(["Dashboard", "Manage Users", "Documents", "Settings"])
         
         with tab1:
             render_dashboard(api_client)
@@ -39,32 +39,32 @@ def render_admin_page():
             render_user_management(api_client)
         
         with tab3:
-            st.markdown("####  Document Management")
+            st.markdown("#### Document Management")
             render_document_management(api_client)
         
         with tab4:
-            st.markdown("#### ⚙️ System Settings")
+            st.markdown("#### System Settings")
             st.info("System settings coming soon...")
     
     else:
         # Regular admin gets limited admin page
-        st.markdown("### Admin Panel ")
+        st.markdown("### Admin Panel")
         st.markdown("Welcome, Admin! You have document management and basic user viewing permissions.")
         
-        tab1, tab2 = st.tabs([" Documents", "👥 Users"])
+        tab1, tab2 = st.tabs(["Documents", "Users"])
         
         with tab1:
-            st.markdown("####  Your Documents")
+            st.markdown("#### Your Documents")
             render_document_management(api_client)
         
         with tab2:
-            st.markdown("#### 👥 View Users")
+            st.markdown("#### View Users")
             render_user_list(api_client)
 
 
 def render_dashboard(api_client):
     """Render system dashboard"""
-    st.markdown("#### 📊 System Dashboard")
+    st.markdown("#### System Dashboard")
     
     # Fetch stats
     with st.spinner("Loading statistics..."):
@@ -127,7 +127,7 @@ def render_user_list(api_client):
             "Username": u.get("username"),
             "Email": u.get("email"),
             "Role": u.get("role", "").upper(),
-            "Status": "✅ Active" if u.get("is_active", False) else "❌ Inactive",
+            "Status": "Active" if u.get("is_active", False) else "Inactive",
             "Full Name": u.get("full_name", "")
         })
     
@@ -137,7 +137,7 @@ def render_user_list(api_client):
 def render_document_management(api_client):
     """Render document management interface"""
     
-    st.markdown("#####  Document Management")
+    st.markdown("##### Document Management")
     
     # Fetch documents
     with st.spinner("Loading documents..."):
@@ -152,36 +152,34 @@ def render_document_management(api_client):
     # Display documents
     for doc in documents_list:
         with st.container():
-            col1, col2, col3, col4 = st.columns([2, 1, 1, 1])
+            col_info, col_status, col_delete = st.columns([3, 1, 1], gap="small")
             
-            with col1:
-                visibility = "🌐 Public" if doc.get('is_public') else "🔒 Private"
-                status = "✅ Ready" if doc.get('embeddings_created_at') else ("⏳ Processed" if doc.get('is_processed') else "📤 Uploaded")
+            with col_info:
+                visibility = "Public" if doc.get('is_public') else "Private"
+                status = "Ready" if doc.get('embeddings_created_at') else ("Processed" if doc.get('is_processed') else "Uploaded")
                 
                 st.markdown(f"**{doc.get('title', 'Untitled')}**")
+                st.caption(f"File: {doc.get('original_filename', 'Unknown')}")
                 st.caption(f"{visibility} | {status}")
             
-            with col2:
-                st.caption(doc.get('original_filename', 'Unknown'))
-            
-            with col3:
-                if st.button("📊 Status", key=f"status_{doc['id']}", use_container_width=True):
+            with col_status:
+                if st.button("Status", key=f"status_{doc['id']}", use_container_width=True):
                     status_info = api_client.get_document_status(doc['id'])
                     if status_info and 'data' in status_info:
                         st.json(status_info['data'])
             
-            with col4:
-                if st.button("🗑️ Delete", key=f"delete_doc_{doc['id']}", use_container_width=True):
+            with col_delete:
+                if st.button("Delete", key=f"delete_doc_{doc['id']}", use_container_width=True):
                     # Delete confirmation
                     col_del1, col_del2 = st.columns(2)
                     with col_del1:
-                        if st.button("✅ Confirm Delete", key=f"confirm_del_{doc['id']}"):
+                        if st.button("Confirm Delete", key=f"confirm_del_{doc['id']}"):
                             result = api_client.make_request("DELETE", f"/api/v1/documents/{doc['id']}")
                             if result and result.get('success'):
-                                st.success("Document deleted!")
+                                st.success("Document deleted.")
                                 st.rerun()
                     with col_del2:
-                        if st.button("❌ Cancel", key=f"cancel_del_{doc['id']}"):
+                        if st.button("Cancel", key=f"cancel_del_{doc['id']}"):
                             st.rerun()
             
             st.markdown("---")
@@ -190,10 +188,10 @@ def render_document_management(api_client):
 def render_user_management(api_client):
     """Render user management interface"""
     
-    st.markdown("#### 👥 Manage Users")
+    st.markdown("#### Manage Users")
     
     # Tabs for user management
-    user_tab1, user_tab2 = st.tabs(["📋 User List", "➕ Create User"])
+    user_tab1, user_tab2 = st.tabs(["User List", "Create User"])
     
     with user_tab1:
         render_user_list(api_client)
@@ -237,18 +235,16 @@ def render_user_management(api_client):
                     
                     if result:
                         if result.get("error"):
-                            st.error(f"❌ Error: {result.get('detail', 'Unknown error')}")
+                            st.error(f"Error: {result.get('detail', 'Unknown error')}")
                         elif "id" in result:
-                            st.success(f"✅ User created successfully! ID: {result['id']}")
-                            st.balloons()
+                            st.success(f"User created successfully. ID: {result['id']}")
                             # Clear form by rerunning
                             st.session_state.create_user_form_submitted = True
                             time.sleep(1)
                             st.rerun()
                         elif result.get("success"):
-                            st.success("✅ User created successfully!")
-                            st.balloons()
+                            st.success("User created successfully.")
                         else:
-                            st.error(f"❌ Failed to create user")
+                            st.error("Failed to create user")
                     else:
-                        st.error("❌ Failed to create user: No response from server")
+                        st.error("Failed to create user: No response from server")

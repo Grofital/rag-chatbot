@@ -92,7 +92,7 @@ async def upload_document(
             f"Document uploaded by {current_user.username}: {db_document.filename} [ID: {db_document.id}]"
         )
 
-        # 🔥 START AUTO-PROCESSING USING BACKGROUND MANAGER (returns immediately)
+        # START AUTO-PROCESSING USING BACKGROUND MANAGER (returns immediately)
         from app.services.background_tasks import background_task_manager
         background_task_manager.start_processing(
             db_document.id,

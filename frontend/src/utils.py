@@ -9,18 +9,18 @@ def handle_api_error(response: requests.Response):
         error_data = response.json()
         if "detail" in error_data:
             if isinstance(error_data["detail"], str):
-                st.error(f"❌ {error_data['detail']}")
+                st.error(f"{error_data['detail']}")
             elif isinstance(error_data["detail"], list):
                 for error in error_data["detail"]:
-                    st.error(f"❌ {error.get('msg', str(error))}")
+                    st.error(f"{error.get('msg', str(error))}")
             else:
-                st.error(f"❌ {str(error_data['detail'])}")
+                st.error(f"{str(error_data['detail'])}")
         elif "message" in error_data:
-            st.error(f"❌ {error_data['message']}")
+            st.error(f"{error_data['message']}")
         else:
-            st.error(f"❌ API Error {response.status_code}: {response.text}")
+            st.error(f"API Error {response.status_code}: {response.text}")
     except:
-        st.error(f"❌ Error {response.status_code}: {response.text}")
+        st.error(f"Error {response.status_code}: {response.text}")
 
 def format_file_size(size_bytes: int) -> str:
     """Format file size in human readable format"""
@@ -37,13 +37,13 @@ def validate_pdf_file(file) -> bool:
     
     # Check file type
     if not file.name.lower().endswith('.pdf'):
-        st.error("❌ Only PDF files are allowed.")
+        st.error("Only PDF files are allowed.")
         return False
     
     # Check file size (50MB limit)
     max_size = 50 * 1024 * 1024  # 50MB in bytes
     if len(file.getvalue()) > max_size:
-        st.error(f"❌ File size exceeds 50MB limit.")
+        st.error("File size exceeds 50MB limit.")
         return False
     
     return True
@@ -60,36 +60,20 @@ def parse_sse_stream(stream):
                 except json.JSONDecodeError:
                     continue
 
-def get_role_icon(role: str) -> str:
-    """Get icon for user role"""
-    icons = {
-        "superadmin": "👑",
-        "admin": "",
-        "user": "👤"
-    }
-    return icons.get(role.lower(), "👤")
-
-def get_document_icon(is_public: bool) -> str:
-    """Get icon for document visibility"""
-    return "🌐" if is_public else "🔒"
-
 def display_user_badge(user_data: Dict[str, Any]):
     """Display user badge with role"""
     role = user_data.get('role', 'user').lower()
     username = user_data.get('username', 'Unknown')
     is_active = user_data.get('is_active', True)
     
-    icon = get_role_icon(role)
-    status = "🟢" if is_active else "🔴"
+    status_label = "Active" if is_active else "Inactive"
     
-    col1, col2, col3 = st.columns([1, 6, 1])
+    col1, col2 = st.columns([4, 2])
     with col1:
-        st.write(icon)
-    with col2:
         st.write(f"**{username}**")
-        st.caption(f"{role.title()}")
-    with col3:
-        st.write(status)
+        st.caption(role.title())
+    with col2:
+        st.caption(status_label)
 
 def parse_sse_stream(stream):
     """Parse Server-Sent Events stream"""

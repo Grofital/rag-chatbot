@@ -57,7 +57,7 @@ class ChatService:
             return []
     
     def estimate_tokens(self, text: str) -> int:
-        """Simple token count estimate (4 chars ≈ 1 token for English)"""
+        """Simple token count estimate (4 chars ~ 1 token for English)"""
         return max(1, len(text) // 4)
     
     def assemble_context(self, context_chunks: List[Dict[str, Any]], max_tokens: int = 4000) -> Dict[str, Any]:
@@ -128,7 +128,8 @@ Please inform the user that no relevant information was found in the document.
 Answer:"""
         
         # Optimized prompt for Mistral
-        prompt = f"""You are a helpful assistant that answers questions in detail ONLY using the provided document context.
+        prompt = f"""You are a helpful assistant that answers questions in detail ONLY using the provided document context. You need to learn from the document and provide accurate, factual answers based solely on its content.
+        Also make sure to be smart emough to answer all questions in detail and if there is any references to the previous text in the document.
 
 CRITICAL RULES:
 1. Use ONLY the information provided in the document below

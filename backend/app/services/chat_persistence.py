@@ -36,7 +36,7 @@ class ChatPersistenceService:
             db.add(chat_record)
             db.commit()
             db.refresh(chat_record)
-            logger.info(f"✓ Chat saved for user {user_id}, doc {document_id}")
+            logger.info(f"Chat saved for user {user_id}, doc {document_id}")
             return chat_record
         except Exception as e:
             logger.error(f"Failed to save chat: {e}")
@@ -71,7 +71,7 @@ class ChatPersistenceService:
                     "timestamp": chat.created_at.isoformat() if chat.created_at else None
                 })
             
-            logger.info(f"✓ Retrieved {len(chat_list)} chats for user {user_id}")
+            logger.info(f"Retrieved {len(chat_list)} chats for user {user_id}")
             return chat_list
         except Exception as e:
             logger.error(f"Failed to retrieve chat history: {e}")
@@ -92,7 +92,7 @@ class ChatPersistenceService:
             
             count = query.delete()
             db.commit()
-            logger.info(f"✓ Cleared {count} chat records for user {user_id}")
+            logger.info(f"Cleared {count} chat records for user {user_id}")
             return True
         except Exception as e:
             logger.error(f"Failed to clear chat history: {e}")

@@ -76,37 +76,37 @@ def create_demo_users():
                 )
                 db.add(user)
                 created_count += 1
-                print(f"✅ Created user: {user_data['username']} ({user_data['role'].value})")
+                print(f"Created user: {user_data['username']} ({user_data['role'].value})")
             else:
                 existing_count += 1
-                print(f"ℹ️ User already exists: {user_data['username']}")
+                print(f"User already exists: {user_data['username']}")
         
         except IntegrityError as e:
             db.rollback()
-            print(f"❌ Error creating user {user_data['username']}: {str(e)}")
+            print(f"Error creating user {user_data['username']}: {str(e)}")
     
     try:
         db.commit()
-        print(f"\n🎯 Summary: Created {created_count} new users, {existing_count} already existed")
-        print("\n📋 Demo Credentials:")
+        print(f"\n Summary: Created {created_count} new users, {existing_count} already existed")
+        print("\n Demo Credentials:")
         print("=" * 40)
-        print("👑 SUPERADMIN:")
+        print(" SUPERADMIN:")
         print("  Username: superadmin")
         print("  Password: admin123")
         print("\n ADMIN:")
         print("  Username: admin")
         print("  Password: admin123")
-        print("\n👤 USER:")
+        print("\n USER:")
         print("  Username: user")
         print("  Password: user123")
-        print("\n👤 TEST USER:")
+        print("\n TEST USER:")
         print("  Username: test")
         print("  Password: test123")
         print("=" * 40)
         
     except Exception as e:
         db.rollback()
-        print(f"❌ Error committing changes: {str(e)}")
+        print(f"Error committing changes: {str(e)}")
     finally:
         db.close()
 
@@ -116,13 +116,13 @@ def list_existing_users():
     db = SessionLocal()
     users = db.query(User).all()
     
-    print("\n📊 Existing Users in Database:")
+    print("\n Existing Users in Database:")
     print("=" * 60)
     print(f"{'ID':<5} {'Username':<15} {'Email':<25} {'Role':<12} {'Active':<8}")
     print("-" * 60)
     
     for user in users:
-        status = "✅" if user.is_active else "❌"
+        status = "" if user.is_active else ""
         print(f"{user.id:<5} {user.username:<15} {user.email:<25} {user.role.value:<12} {status:<8}")
     
     print("=" * 60)
@@ -136,21 +136,21 @@ def check_database():
     inspector = inspect(engine)
     tables = inspector.get_table_names()
     
-    print("\n🔍 Database Check:")
+    print("\n Database Check:")
     print(f"Database URL: {engine.url}")
     print(f"Tables found: {tables}")
     
     if 'users' in tables:
-        print("✅ Users table exists")
+        print(" Users table exists")
         list_existing_users()
     else:
-        print("❌ Users table doesn't exist. Creating tables...")
+        print(" Users table doesn't exist. Creating tables...")
         from app.database import Base
         Base.metadata.create_all(bind=engine)
-        print("✅ Tables created")
+        print(" Tables created")
 
 if __name__ == "__main__":
-    print("🤖 PDF Chatbot User Setup Utility")
+    print(" PDF Chatbot User Setup Utility")
     print("=" * 50)
     
     # Check database first
@@ -166,8 +166,8 @@ if __name__ == "__main__":
     else:
         print("\nSkipping user creation.")
     
-    print("\n🎉 Setup complete!")
-    print("\n💡 Next steps:")
+    print("\n Setup complete!")
+    print("\n Next steps:")
     print("1. Start backend server: python -m app.main")
     print("2. Start frontend: streamlit run app.py")
     print("3. Login with superadmin/admin123")

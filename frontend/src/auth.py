@@ -92,5 +92,5 @@ def require_role(required_role: str):
     if user_level >= required_level:
         return True
     else:
-        st.error(f"⚠️ Insufficient permissions. {required_role.title()} role required.")
+        st.error(f"Insufficient permissions. {required_role.title()} role required.")
         return False

@@ -14,10 +14,10 @@ def render_upload_page():
     
     # Only admin and superadmin can upload
     if role not in ["admin", "superadmin"]:
-        st.error("⚠️ You need admin privileges to upload documents.")
+        st.error("You need admin privileges to upload documents.")
         return
     
-    st.markdown("## 📤 Upload Document")
+    st.markdown("## Upload Document")
     st.info("Documents are automatically processed and embeddings created after upload.")
     
     # Get API client
@@ -65,11 +65,11 @@ def render_upload_page():
             
             if result and result.get("success"):
                 document_id = result.get("document_id")
-                st.success(f"✅ Document uploaded successfully! ID: {document_id}")
+                st.success(f"Document uploaded successfully. ID: {document_id}")
                 
                 # Show processing status with real-time updates
                 st.markdown("---")
-                st.markdown("### ⚙️ Processing Status")
+                st.markdown("### Processing Status")
                 
                 # Auto-refresh status every 2 seconds
                 status_placeholder = st.empty()
@@ -84,46 +84,45 @@ def render_upload_page():
                         
                         with status_placeholder.container():
                             # Step 1: Upload complete
-                            col1, col2 = st.columns([1, 4])
+                            col1, col2 = st.columns([1, 4], gap="small")
                             with col1:
-                                st.success("✅")
+                                st.caption("Complete")
                             with col2:
                                 st.markdown("**Upload Complete**")
                                 st.caption("File saved to server")
-                            
+
                             # Step 2: Processing
-                            col1, col2 = st.columns([1, 4])
+                            col1, col2 = st.columns([1, 4], gap="small")
                             with col1:
                                 if status_val in ['processing', 'ready']:
-                                    st.success("✅")
+                                    st.caption("Complete" if status_val == 'ready' else "In progress")
                                 else:
-                                    st.info("⏳")
+                                    st.caption("Pending")
                             with col2:
                                 st.markdown("**Processing Document**")
                                 chunk_count = doc_status.get('chunk_count', 0)
                                 if chunk_count > 0:
-                                    st.caption(f"✅ Created {chunk_count} chunks")
+                                    st.caption(f"Created {chunk_count} chunks")
                                 else:
                                     st.caption("Extracting text and creating chunks...")
-                            
+
                             # Step 3: Creating embeddings
-                            col1, col2 = st.columns([1, 4])
+                            col1, col2 = st.columns([1, 4], gap="small")
                             with col1:
                                 if status_val == 'ready':
-                                    st.success("✅")
+                                    st.caption("Complete")
                                 else:
-                                    st.info("⏳")
+                                    st.caption("Pending")
                             with col2:
                                 st.markdown("**Creating Embeddings**")
                                 if status_val == 'ready':
-                                    st.caption("✅ Embeddings complete!")
+                                    st.caption("Embeddings complete.")
                                 else:
                                     st.caption("Building vector search index...")
-                        
+
                         # Exit loop if processing complete
                         if status_val == 'ready':
-                            st.balloons()
-                            st.success("🎉 Document ready for chatting!")
+                            st.success("Document is ready for chat.")
                             break
                     
                     # Wait before next check
@@ -131,28 +130,28 @@ def render_upload_page():
                         time.sleep(2)
                 
             else:
-                st.error("❌ Failed to upload document.")
+                st.error("Failed to upload document.")
     
     # Quick actions (outside form)
     if submit and result and result.get("success"):
         st.markdown("---")
-        st.markdown("### 🚀 What's Next?")
+        st.markdown("### Next Steps")
         
-        col1, col2, col3 = st.columns(3)
+        col1, col2, col3 = st.columns(3, gap="small")
         with col1:
-            if st.button("🤖 Start Chatting", key="btn_chat", use_container_width=True):
+            if st.button("Start Chatting", key="btn_chat", use_container_width=True):
                 st.session_state.page = "chat"
                 st.rerun()
         with col2:
-            if st.button(" View Documents", key="btn_docs", use_container_width=True):
+            if st.button("View Documents", key="btn_docs", use_container_width=True):
                 st.session_state.page = "documents"
                 st.rerun()
         with col3:
-            if st.button("📤 Upload Another", key="btn_upload", use_container_width=True):
+            if st.button("Upload Another", key="btn_upload", use_container_width=True):
                 st.rerun()
     
     # Back to documents button (always available)
     st.markdown("---")
-    if st.button("← Back to Documents", key="btn_back", use_container_width=True):
+    if st.button("Back to Documents", key="btn_back", use_container_width=True):
         st.session_state.page = "documents"
         st.rerun()

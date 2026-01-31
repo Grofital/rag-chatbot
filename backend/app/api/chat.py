@@ -182,7 +182,7 @@ async def stream_chat_response(
                     relevance_score=context_chunks[0]["similarity_score"] if context_chunks else 0.0,
                     context_chunks=len(context_chunks)
                 )
-                logger.info(f"[B7] Chat history saved ✓")
+                logger.info("[B7] Chat history saved")
         except Exception as e:
             logger.warning(f"[B7] Failed to save chat history: {e}")
         
@@ -216,10 +216,10 @@ async def stream_chat_response(
             event_id=str(event_id_counter)
         )
         
-        logger.info(f"✅ [B1-B7] Chat pipeline complete")
+        logger.info("[B1-B7] Chat pipeline complete")
         
     except Exception as e:
-        logger.error(f"❌ [Stream Error] {e}", exc_info=True)
+        logger.error(f"[Stream Error] {e}", exc_info=True)
         event_id_counter += 1
         yield format_sse_event(
             "error",

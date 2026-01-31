@@ -160,14 +160,14 @@ class APIClient:
 
             try:
                 error_data = response.json()
-                st.error(f"❌ {error_data.get('detail', 'Upload failed')}")
+                st.error(f"{error_data.get('detail', 'Upload failed')}")
             except Exception:
-                st.error(f"❌ Upload Error {response.status_code}")
+                st.error(f"Upload error {response.status_code}")
 
             return None
 
         except Exception as e:
-            st.error(f"❌ Upload failed: {str(e)}")
+            st.error(f"Upload failed: {str(e)}")
             return None
 
     def process_document(self, document_id: int) -> Optional[Dict[str, Any]]:
@@ -274,15 +274,15 @@ class APIClient:
 
             try:
                 error_data = response.json()
-                st.error(f"❌ {error_data.get('detail', 'Chat failed')}")
+                st.error(f"{error_data.get('detail', 'Chat failed')}")
             except Exception:
-                st.error(f"❌ Chat Error {response.status_code}")
+                st.error(f"Chat error {response.status_code}")
 
             return None
 
         except requests.exceptions.Timeout:
-            st.error("⚠️ Chat response timed out.")
+            st.error("Chat response timed out.")
             return None
         except Exception as e:
-            st.error(f"❌ Streaming failed: {str(e)}")
+            st.error(f"Streaming failed: {str(e)}")
             return None

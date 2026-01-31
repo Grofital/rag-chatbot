@@ -18,9 +18,9 @@ from app.config import settings
 def init_db():
     """Initialize database with tables and default users"""
     
-    print("🔄 Creating database tables...")
+    print("Creating database tables...")
     Base.metadata.create_all(bind=engine)
-    print("✅ Database tables created successfully!")
+    print("Database tables created successfully.")
     
     # Create a session
     db = SessionLocal()
@@ -37,7 +37,7 @@ def init_db():
         ).first()
         
         if existing_superadmin:
-            print(f"⚠️  Superadmin user already exists: {superadmin_username}")
+            print(f"Superadmin user already exists: {superadmin_username}")
         else:
             superadmin = User(
                 email=superadmin_email,
@@ -50,7 +50,7 @@ def init_db():
             db.add(superadmin)
             db.commit()
             db.refresh(superadmin)
-            print(f"✅ Superadmin user created!")
+            print("Superadmin user created.")
             print(f"   Username: {superadmin_username}")
             print(f"   Email: {superadmin_email}")
             print(f"   Password: {superadmin_password}")
@@ -65,7 +65,7 @@ def init_db():
         ).first()
         
         if existing_admin:
-            print(f"⚠️  Admin user already exists: {admin_username}")
+            print(f"Admin user already exists: {admin_username}")
         else:
             admin = User(
                 email=admin_email,
@@ -78,7 +78,7 @@ def init_db():
             db.add(admin)
             db.commit()
             db.refresh(admin)
-            print(f"✅ Admin user created!")
+            print("Admin user created.")
             print(f"   Username: {admin_username}")
             print(f"   Email: {admin_email}")
             print(f"   Password: {admin_password}")
@@ -93,7 +93,7 @@ def init_db():
         ).first()
         
         if existing_user:
-            print(f"⚠️  User already exists: {user_username}")
+            print(f"User already exists: {user_username}")
         else:
             user = User(
                 email=user_email,
@@ -106,24 +106,24 @@ def init_db():
             db.add(user)
             db.commit()
             db.refresh(user)
-            print(f"✅ User created!")
+            print("User created.")
             print(f"   Username: {user_username}")
             print(f"   Email: {user_email}")
             print(f"   Password: {user_password}")
         
-        print("\n📋 Summary:")
+        print("\nSummary:")
         print("============================================")
-        print("🔐 SUPERADMIN CREDENTIALS:")
+        print("SUPERADMIN CREDENTIALS:")
         print(f"   Username: superadmin")
         print(f"   Password: superadmin123")
-        print("\n🔐 ADMIN CREDENTIALS:")
+        print("\nADMIN CREDENTIALS:")
         print(f"   Username: admin")
         print(f"   Password: admin123")
-        print("\n🔐 USER CREDENTIALS:")
+        print("\nUSER CREDENTIALS:")
         print(f"   Username: user")
         print(f"   Password: user123")
         print("============================================")
-        print("\n✨ Database initialization complete!")
+        print("\nDatabase initialization complete.")
         
     finally:
         db.close()

@@ -29,7 +29,7 @@ def migrate_database():
         # Create tables
         from app.database import Base
         Base.metadata.create_all(bind=engine)
-        logger.info("✓ Base tables created/verified")
+        logger.info("Base tables created/verified")
         
         # Add new columns to Document if they don't exist
         with engine.begin() as conn:
@@ -45,9 +45,9 @@ def migrate_database():
                 conn.execute(text(
                     "ALTER TABLE documents ADD COLUMN processing_error TEXT"
                 ))
-                logger.info("✓ Status columns added to documents")
+                logger.info("Status columns added to documents")
             else:
-                logger.info("✓ Status columns already exist in documents")
+                logger.info("Status columns already exist in documents")
             
             # Check DocumentChunk table columns
             chunk_cols = {col['name'] for col in inspector.get_columns('document_chunks')}
@@ -62,15 +62,15 @@ def migrate_database():
                 conn.execute(text(
                     "ALTER TABLE document_chunks ADD COLUMN char_end INTEGER"
                 ))
-                logger.info("✓ New columns added to document_chunks")
+                logger.info("New columns added to document_chunks")
             else:
-                logger.info("✓ New columns already exist in document_chunks")
+                logger.info("New columns already exist in document_chunks")
         
-        logger.info("✅ Database migrations complete!")
+        logger.info("Database migrations complete.")
         return True
         
     except Exception as e:
-        logger.error(f"❌ Migration failed: {e}", exc_info=True)
+        logger.error(f"Migration failed: {e}", exc_info=True)
         return False
 
 if __name__ == "__main__":

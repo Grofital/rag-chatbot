@@ -3,7 +3,7 @@ import streamlit as st
 # MUST be the first Streamlit command
 st.set_page_config(
     page_title="PDF AI Chatbot",
-    page_icon="🤖",
+    page_icon="",
     layout="wide",
     initial_sidebar_state="expanded"
 )

@@ -179,12 +179,7 @@ def render_chat_page():
         """,
         unsafe_allow_html=True
     )
-    
-    col1, col2 = st.columns([1, 4])
-    with col1:
-        st.markdown("## ")
-    with col2:
-        st.markdown("# Chat with Documents")
+    st.markdown("# Chat with Documents")
     
     st.divider()
     
@@ -196,7 +191,7 @@ def render_chat_page():
     
     # Refresh button (admins only)
     if role != "user":
-        if st.button("🔄 Refresh Documents", key="refresh_docs"):
+        if st.button("Refresh Documents", key="refresh_docs"):
             st.rerun()
 
     # Fetch chatable documents (processed only)
@@ -216,47 +211,45 @@ def render_chat_page():
             4. Return here to chat
             """)
             
-            if st.button("📤 Upload Documents", type="primary", use_container_width=True):
+            if st.button("Upload Documents", type="primary", use_container_width=True):
                 st.session_state.page = "upload"
                 st.rerun()
         else:
             st.info("No documents available for chatting. Please ask an admin to upload documents.")
         return
     
-    # Create two-column layout: document selector + chat
-    col_left, col_right = st.columns([1.2, 3], gap="large")
-    
-    # LEFT COLUMN: Document Selection
-    with col_left:
-        if role != "user":
-            st.markdown("###  Available Documents")
-        else:
-            st.empty()
+    # Filter and sort documents
+    available_docs = sorted(documents, key=lambda x: x.get('title', '').lower())
 
-        # Filter and sort documents
-        available_docs = sorted(documents, key=lambda x: x.get('title', '').lower())
+    selected_opt = None
+    selected_doc = None
+    selected_doc_id = 0 if role == "user" else None
 
-        selected_opt = None
-        selected_doc = None
-        selected_doc_id = None
+    # Create layout: full-width chat for users, split view for admins
+    if role == "user":
+        col_left = None
+        col_right = st.container()
+    else:
+        col_left, col_right = st.columns([1.2, 3], gap="large")
 
-        if role == "user":
-            selected_doc_id = 0
-        else:
+    # LEFT COLUMN: Document Selection (admins only)
+    if col_left is not None:
+        with col_left:
+            st.markdown("### Available Documents")
+
             # Create document selector
             doc_options = []
             for doc in available_docs:
-                icon = "??" if doc.get('is_public', True) else "??"
-                # Check document processing status
+                access_label = "Public" if doc.get('is_public', True) else "Private"
                 status_map = {
-                    "ready": "?",
-                    "processing": "?",
-                    "pending": "?",
-                    "failed": "?"
+                    "ready": "Ready",
+                    "processing": "Processing",
+                    "pending": "Pending",
+                    "failed": "Failed"
                 }
-                status = status_map.get(doc.get('status', 'pending'), "?")
+                status = status_map.get(doc.get('status', 'pending'), "Pending")
                 doc_options.append({
-                    "label": f"{icon} {doc['title']} {status}",
+                    "label": f"{doc['title']} ({access_label}, {status})",
                     "value": doc['id'],
                     "doc": doc
                 })
@@ -278,25 +271,30 @@ def render_chat_page():
 
                 # Show document info
                 st.divider()
-                st.markdown("**?? Document Info**")
+                st.markdown("**Document Details**")
 
                 col_info1, col_info2 = st.columns(2)
                 with col_info1:
                     st.metric("Pages", selected_doc.get('pages', 'N/A'))
                 with col_info2:
-                    st.metric("Size", f"{selected_doc.get('file_size_kb', 0)/1024:.1f}MB" if selected_doc.get('file_size_kb', 0) > 1024 else f"{selected_doc.get('file_size_kb', 0)}KB")
+                    st.metric(
+                        "Size",
+                        f"{selected_doc.get('file_size_kb', 0)/1024:.1f}MB"
+                        if selected_doc.get('file_size_kb', 0) > 1024
+                        else f"{selected_doc.get('file_size_kb', 0)}KB"
+                    )
 
                 # Show access info
-                access_type = "?? Public" if selected_doc.get('is_public', True) else "?? Private"
-                st.caption(f"**Access:** {access_type}")
+                access_type = "Public" if selected_doc.get('is_public', True) else "Private"
+                st.caption(f"Access: {access_type}")
 
                 # Show processing status with details
                 doc_status = selected_doc.get('status', 'pending')
                 status_messages = {
-                    "ready": "? Ready for chat",
-                    "processing": "? Processing (may take a minute)...",
-                    "pending": "? Waiting to process...",
-                    "failed": "? Processing failed"
+                    "ready": "Ready for chat",
+                    "processing": "Processing (may take a minute)...",
+                    "pending": "Waiting to process...",
+                    "failed": "Processing failed"
                 }
 
                 if doc_status == "ready":
@@ -317,7 +315,7 @@ def render_chat_page():
             
             doc_status = selected_doc.get('status', 'pending')
             if doc_status != 'ready':
-                st.warning(f"? Document is not ready for chat yet (status: {doc_status}). Please try again in a moment.")
+                st.warning(f"Document is not ready for chat yet (status: {doc_status}). Please try again in a moment.")
                 return
         else:
             if not available_docs:
@@ -334,14 +332,14 @@ def render_chat_page():
         # Display chat history
         for message in chat_history:
             role_name = "user" if message["role"] == "user" else "assistant"
-            avatar = "👤" if role_name == "user" else "🤖"
+            avatar = None
             
             with st.chat_message(role_name, avatar=avatar):
                 st.markdown(message["content"])
                 
                 # Show metadata for AI responses
                 if message["role"] == "assistant" and message.get("metadata"):
-                    with st.expander("📊 Response Details"):
+                    with st.expander("Response Details"):
                         metadata = message["metadata"]
                         col1, col2, col3 = st.columns(3)
                         with col1:
@@ -377,7 +375,7 @@ def render_chat_page():
             st.session_state[chat_key].append(user_message)
             
             # Display user message
-            with st.chat_message("user", avatar="👤"):
+            with st.chat_message("user", avatar=None):
                 st.markdown(question)
                 st.caption(f"*{user_message['timestamp']}*")
             
@@ -398,7 +396,7 @@ def render_chat_page():
                     
                     # Parse SSE stream and display
                     st.write("---")  # Visual separator
-                    with st.chat_message("assistant", avatar="🤖"):
+                    with st.chat_message("assistant", avatar=None):
                         stream_result = parse_sse_stream(response)
 
                         if stream_result and stream_result.get("response"):
@@ -422,34 +420,34 @@ def render_chat_page():
                             st.caption(f"*{ai_message['timestamp']}*")
                 
                 except requests.exceptions.Timeout:
-                    st.error("⏱️ Request timed out. The model is taking too long. Try a simpler question or wait a bit.")
+                    st.error("Request timed out. The model is taking too long. Try a simpler question or wait a bit.")
                 except requests.exceptions.HTTPError as e:
                     error_detail = e.response.json().get("detail", str(e)) if e.response else str(e)
-                    st.error(f"❌ {error_detail}")
+                    st.error(f"{error_detail}")
                 except requests.exceptions.RequestException as e:
-                    st.error(f"❌ Connection error: {str(e)}")
+                    st.error(f"Connection error: {str(e)}")
                 except Exception as e:
                     logger.error(f"Chat error: {e}", exc_info=True)
-                    st.error(f"❌ Error: {str(e)}")
+                    st.error(f"Error: {str(e)}")
         
         # Controls
         st.divider()
         col1, col2, col3 = st.columns(3)
         
         with col1:
-            if st.button("🗑️ Clear Chat", use_container_width=True):
+            if st.button("Clear Chat", use_container_width=True):
                 st.session_state[chat_key] = []
                 st.rerun()
         
         with col2:
-            if st.button("💾 Export Chat", use_container_width=True):
+            if st.button("Export Chat", use_container_width=True):
                 if chat_history:
                     export_text = f"Chat: {selected_doc.get('title', 'Document')}\n"
                     export_text += f"Date: {time.strftime('%Y-%m-%d %H:%M:%S')}\n"
                     export_text += "=" * 60 + "\n\n"
                     
                     for message in chat_history:
-                        role = "👤 User" if message["role"] == "user" else "🤖 AI"
+                        role = "User" if message["role"] == "user" else "AI"
                         export_text += f"{role} ({message.get('timestamp', '')}):\n"
                         export_text += f"{message['content']}\n\n"
                     
@@ -464,22 +462,22 @@ def render_chat_page():
                     st.warning("No chat history to export")
         
         with col3:
-            if st.button("💡 Tips", use_container_width=True):
+            if st.button("Tips", use_container_width=True):
                 with st.expander("How to Get Better Answers"):
                     st.markdown("""
-                    **✅ Best Practices:**
+                    **Best Practices:**
                     - Ask specific, focused questions
                     - Reference page numbers when available
                     - Use keywords from the document
                     - Ask one question at a time
                     
-                    **❌ Avoid:**
+                    **Avoid:**
                     - Questions unrelated to the document
                     - Vague or unclear phrasing
                     - Multiple questions at once
                     - Expecting external knowledge
                     
-                    **⏱️ Timing:**
+                    **Timing:**
                     - First byte: < 1 second (tokens start streaming)
                     - Full response: 30-60 seconds
                     - Sources shown after generation completes

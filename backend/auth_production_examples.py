@@ -230,9 +230,9 @@ def init_db_with_env():
     Production: Set these in .env.local or deployment config
     """
     
-    print("🔄 Creating database tables...")
+    print("Creating database tables...")
     Base.metadata.create_all(bind=engine)
-    print("✅ Database tables created successfully!")
+    print(" Database tables created successfully!")
     
     db = SessionLocal()
     
@@ -248,7 +248,7 @@ def init_db_with_env():
         ).first()
         
         if existing_superadmin:
-            print(f"⚠️  Superadmin user already exists: {superadmin_username}")
+            print(f"Superadmin user already exists: {superadmin_username}")
             print(f"   Email: {existing_superadmin.email}")
         else:
             superadmin = User(
@@ -262,11 +262,11 @@ def init_db_with_env():
             )
             db.add(superadmin)
             db.commit()
-            print(f"✅ Superadmin created successfully!")
+            print("Superadmin created successfully.")
             print(f"   Username: {superadmin_username}")
             print(f"   Email: {superadmin_email}")
             print(f"   Role: SUPERADMIN")
-            print(f"\n⚠️  IMPORTANT: Change password on first login!")
+            print("\nIMPORTANT: Change password on first login.")
     
     finally:
         db.close()

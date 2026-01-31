@@ -25,7 +25,7 @@ def reset_passwords():
         "test": "test123"
     }
     
-    print("🔄 Resetting passwords...")
+    print("Resetting passwords...")
     print("=" * 50)
     
     for username, password in password_map.items():
@@ -34,7 +34,7 @@ def reset_passwords():
         if user:
             # Update password
             user.hashed_password = get_password_hash(password)
-            print(f"✅ Updated password for {username}: {password}")
+            print(f"Updated password for {username}: {password}")
             
             # Also fix email if needed
             if username == "superadmin" and user.email != "superadmin@example.com":
@@ -44,25 +44,25 @@ def reset_passwords():
                 user.email = "admin@example.com"
                 print(f"   Fixed email: {user.email}")
         else:
-            print(f"❌ User not found: {username}")
+            print(f"User not found: {username}")
     
     try:
         db.commit()
-        print("\n✅ All passwords updated successfully!")
+        print("\nAll passwords updated successfully.")
         
         # Display final user list
-        print("\n📋 Final User List:")
+        print("\nFinal User List:")
         print("-" * 60)
         users = db.query(User).all()
         for u in users:
-            print(f"  👤 {u.username} ({u.email})")
+            print(f"   {u.username} ({u.email})")
             print(f"    Role: {u.role.value} | Active: {u.is_active}")
             print(f"    Login with password: {password_map.get(u.username, 'Unknown')}")
             print()
             
     except Exception as e:
         db.rollback()
-        print(f"❌ Error: {e}")
+        print(f"Error: {e}")
     finally:
         db.close()
 

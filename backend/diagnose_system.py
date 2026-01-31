@@ -12,7 +12,7 @@ print("COMPREHENSIVE SYSTEM DIAGNOSTIC")
 print("=" * 80)
 
 def check_python_environment():
-    print("\n🔍 1. PYTHON ENVIRONMENT")
+    print("\n 1. PYTHON ENVIRONMENT")
     print("-" * 40)
     
     print(f"Python version: {sys.version}")
@@ -20,7 +20,7 @@ def check_python_environment():
     print(f"Backend directory exists: {os.path.exists('app')}")
     
 def check_imports():
-    print("\n🔍 2. IMPORT CHECKS")
+    print("\n 2. IMPORT CHECKS")
     print("-" * 40)
     
     required_modules = [
@@ -39,20 +39,20 @@ def check_imports():
     for module, description in required_modules:
         try:
             __import__(module)
-            print(f"✅ {module:20} - {description}")
+            print(f" {module:20} - {description}")
         except ImportError:
-            print(f"❌ {module:20} - {description} - MISSING")
+            print(f" {module:20} - {description} - MISSING")
             all_ok = False
     
     return all_ok
 
 def check_database():
-    print("\n🔍 3. DATABASE CHECK")
+    print("\n 3. DATABASE CHECK")
     print("-" * 40)
     
     db_path = "pdf_chatbot.db"
     if not os.path.exists(db_path):
-        print(f"❌ Database file not found: {db_path}")
+        print(f" Database file not found: {db_path}")
         print("   Server needs to be started at least once to create database.")
         return False
     
@@ -64,7 +64,7 @@ def check_database():
         cursor.execute("SELECT name FROM sqlite_master WHERE type='table'")
         tables = cursor.fetchall()
         
-        print(f"✅ Database exists: {db_path} ({os.path.getsize(db_path)/1024:.1f} KB)")
+        print(f" Database exists: {db_path} ({os.path.getsize(db_path)/1024:.1f} KB)")
         print(f"   Tables found: {len(tables)}")
         
         required_tables = ['users', 'documents', 'document_chunks']
@@ -76,26 +76,26 @@ def check_database():
                 # Get row count
                 cursor.execute(f"SELECT COUNT(*) FROM {table}")
                 count = cursor.fetchone()[0]
-                print(f"   ✅ {table:20} - {count} rows")
+                print(f"    {table:20} - {count} rows")
             else:
-                print(f"   ❌ {table:20} - MISSING")
+                print(f"    {table:20} - MISSING")
                 missing_tables.append(table)
         
         conn.close()
         
         if missing_tables:
-            print(f"\n   ⚠️  Missing tables: {missing_tables}")
+            print(f"\n     Missing tables: {missing_tables}")
             print("   Run: python -m uvicorn app.main:app --reload (once)")
             return False
         
         return True
         
     except Exception as e:
-        print(f"❌ Database error: {e}")
+        print(f" Database error: {e}")
         return False
 
 def check_app_structure():
-    print("\n🔍 4. APPLICATION STRUCTURE")
+    print("\n 4. APPLICATION STRUCTURE")
     print("-" * 40)
     
     required_files = [
@@ -131,36 +131,36 @@ def check_app_structure():
     all_ok = True
     for file_path in required_files:
         if os.path.exists(file_path):
-            print(f"✅ {file_path}")
+            print(f" {file_path}")
         else:
-            print(f"❌ {file_path} - MISSING")
+            print(f" {file_path} - MISSING")
             all_ok = False
     
     return all_ok
 
 def check_server_health():
-    print("\n🔍 5. SERVER HEALTH CHECK")
+    print("\n 5. SERVER HEALTH CHECK")
     print("-" * 40)
     
     try:
         response = requests.get("http://localhost:8000/health", timeout=5)
         if response.status_code == 200:
-            print("✅ Server is running and healthy")
+            print(" Server is running and healthy")
             print(f"   Response: {response.json()}")
             return True
         else:
-            print(f"❌ Server responded with: {response.status_code}")
+            print(f" Server responded with: {response.status_code}")
             return False
     except requests.ConnectionError:
-        print("❌ Server is not running")
+        print(" Server is not running")
         print("   Start with: python -m uvicorn app.main:app --reload")
         return False
     except Exception as e:
-        print(f"❌ Error checking server: {e}")
+        print(f" Error checking server: {e}")
         return False
 
 def check_authentication():
-    print("\n🔍 6. AUTHENTICATION TEST")
+    print("\n 6. AUTHENTICATION TEST")
     print("-" * 40)
     
     try:
@@ -173,7 +173,7 @@ def check_authentication():
         
         if response.status_code == 200:
             token = response.json()["access_token"]
-            print("✅ Authentication working")
+            print(" Authentication working")
             print(f"   Token obtained: {token[:50]}...")
             
             # Test protected endpoint
@@ -185,25 +185,25 @@ def check_authentication():
             )
             
             if response.status_code == 200:
-                print("✅ Protected endpoint accessible")
+                print(" Protected endpoint accessible")
                 return token
             else:
-                print(f"❌ Protected endpoint failed: {response.status_code}")
+                print(f" Protected endpoint failed: {response.status_code}")
                 return None
         else:
-            print(f"❌ Login failed: {response.status_code}")
+            print(f" Login failed: {response.status_code}")
             return None
             
     except Exception as e:
-        print(f"❌ Authentication test error: {e}")
+        print(f" Authentication test error: {e}")
         return None
 
 def check_documents(token):
-    print("\n🔍 7. DOCUMENT SYSTEM CHECK")
+    print("\n 7. DOCUMENT SYSTEM CHECK")
     print("-" * 40)
     
     if not token:
-        print("⚠️  Skipping (no auth token)")
+        print("  Skipping (no auth token)")
         return
     
     headers = {"Authorization": f"Bearer {token}"}
@@ -218,7 +218,7 @@ def check_documents(token):
         
         if response.status_code == 200:
             documents = response.json()
-            print(f"✅ Found {len(documents)} document(s)")
+            print(f" Found {len(documents)} document(s)")
             
             if documents:
                 processed_count = sum(1 for d in documents if d.get('is_processed'))
@@ -242,22 +242,22 @@ def check_documents(token):
                             stats = stats_response.json()
                             print(f"   Vectors: {stats['data']['vector_count']}")
                         else:
-                            print(f"   ❌ No vector store")
+                            print(f"    No vector store")
             else:
-                print("   ⚠️  No documents uploaded yet")
+                print("     No documents uploaded yet")
                 
         else:
-            print(f"❌ Failed to get documents: {response.status_code}")
+            print(f" Failed to get documents: {response.status_code}")
             
     except Exception as e:
-        print(f"❌ Document check error: {e}")
+        print(f" Document check error: {e}")
 
 def check_chat_system(token):
-    print("\n🔍 8. CHAT SYSTEM CHECK")
+    print("\n 8. CHAT SYSTEM CHECK")
     print("-" * 40)
     
     if not token:
-        print("⚠️  Skipping (no auth token)")
+        print("  Skipping (no auth token)")
         return
     
     headers = {"Authorization": f"Bearer {token}", "Content-Type": "application/json"}
@@ -273,7 +273,7 @@ def check_chat_system(token):
         if response.status_code == 200:
             result = response.json()
             documents = result.get('data', [])
-            print(f"✅ Chat system accessible")
+            print(f" Chat system accessible")
             print(f"   Chatable documents: {len(documents)}")
             
             if documents:
@@ -296,57 +296,57 @@ def check_chat_system(token):
                 
                 if response.status_code == 200:
                     result = response.json()
-                    print(f"   ✅ Chat working")
+                    print(f"    Chat working")
                     print(f"   Relevant: {result['data']['metadata']['is_relevant']}")
                     print(f"   Response: {result['data']['response'][:100]}...")
                 else:
-                    print(f"   ❌ Chat failed: {response.status_code}")
+                    print(f"    Chat failed: {response.status_code}")
             else:
-                print("   ⚠️  No chatable documents (need processed PDFs)")
+                print("     No chatable documents (need processed PDFs)")
                 
         else:
-            print(f"❌ Chat system check failed: {response.status_code}")
+            print(f" Chat system check failed: {response.status_code}")
             
     except Exception as e:
-        print(f"❌ Chat check error: {e}")
+        print(f" Chat check error: {e}")
 
 def check_gpt4all():
-    print("\n🔍 9. GPT4ALL AI CHECK")
+    print("\n 9. GPT4ALL AI CHECK")
     print("-" * 40)
     
     try:
         # Check if GPT4All is installed
         spec = importlib.util.find_spec("gpt4all")
         if spec is None:
-            print("❌ GPT4All not installed")
+            print(" GPT4All not installed")
             print("   Run: pip install gpt4all")
             return False
         
-        print("✅ GPT4All package installed")
+        print(" GPT4All package installed")
         
         # Check if model file exists in cache
         cache_dir = os.path.expanduser("~/.cache/gpt4all")
         if os.path.exists(cache_dir):
             model_files = list(Path(cache_dir).glob("*.gguf"))
             if model_files:
-                print(f"✅ Found {len(model_files)} model(s) in cache")
+                print(f" Found {len(model_files)} model(s) in cache")
                 for model in model_files[:3]:
                     print(f"   - {model.name} ({model.stat().st_size/1024/1024:.1f} MB)")
                 return True
             else:
-                print("⚠️  Cache directory exists but no models found")
+                print("  Cache directory exists but no models found")
                 print("   First chat request will download model (~4GB)")
                 return True
         else:
-            print("⚠️  No cache directory (first run will download model)")
+            print("  No cache directory (first run will download model)")
             return True
             
     except Exception as e:
-        print(f"❌ GPT4All check error: {e}")
+        print(f" GPT4All check error: {e}")
         return False
 
 def check_performance():
-    print("\n🔍 10. PERFORMANCE CHECK")
+    print("\n 10. PERFORMANCE CHECK")
     print("-" * 40)
     
     # Check file sizes
@@ -367,43 +367,43 @@ def check_performance():
 
 def generate_report():
     print("\n" + "=" * 80)
-    print("📋 DIAGNOSTIC REPORT & RECOMMENDATIONS")
+    print(" DIAGNOSTIC REPORT & RECOMMENDATIONS")
     print("=" * 80)
     
-    print("\n🚨 CRITICAL ISSUES (Fix Immediately):")
+    print("\n CRITICAL ISSUES (Fix Immediately):")
     print("1. Server must be running for frontend to work")
     print("2. Database must have users, documents, document_chunks tables")
     print("3. At least one superadmin user must exist")
     
-    print("\n⚠️  IMPORTANT CHECKS:")
+    print("\n  IMPORTANT CHECKS:")
     print("1. Upload and process at least one PDF document")
     print("2. Create embeddings for processed documents")
     print("3. Test chat functionality with actual questions")
     
-    print("\n🎯 FOR FRONTEND DEVELOPMENT:")
-    print("✅ Backend API endpoints are ready")
-    print("✅ Authentication system is working")
-    print("✅ Chat API is functional")
-    print("✅ GPT4All AI integration is available")
+    print("\n FOR FRONTEND DEVELOPMENT:")
+    print(" Backend API endpoints are ready")
+    print(" Authentication system is working")
+    print(" Chat API is functional")
+    print(" GPT4All AI integration is available")
     
-    print("\n🔧 NEXT STEPS FOR PHASE 7 (Frontend):")
+    print("\n NEXT STEPS FOR PHASE 7 (Frontend):")
     print("1. Create frontend/ directory")
     print("2. Install Streamlit and dependencies")
     print("3. Build login page with JWT storage")
     print("4. Create document browser interface")
     print("5. Implement chat interface with streaming")
     
-    print("\n⚡ PERFORMANCE TIPS:")
-    print("• First GPT4All response will be slow (model loading)")
-    print("• Subsequent responses will be faster")
-    print("• Consider adding response caching")
-    print("• Monitor database growth with many PDFs")
+    print("\n PERFORMANCE TIPS:")
+    print(" First GPT4All response will be slow (model loading)")
+    print(" Subsequent responses will be faster")
+    print(" Consider adding response caching")
+    print(" Monitor database growth with many PDFs")
     
-    print("\n🔒 SECURITY NOTES:")
-    print("• Change default superadmin password")
-    print("• Set proper CORS origins in production")
-    print("• Use environment variables for secrets")
-    print("• Consider rate limiting for API endpoints")
+    print("\n SECURITY NOTES:")
+    print(" Change default superadmin password")
+    print(" Set proper CORS origins in production")
+    print(" Use environment variables for secrets")
+    print(" Consider rate limiting for API endpoints")
 
 def main():
     # Run all checks
@@ -427,7 +427,7 @@ def main():
     generate_report()
     
     print("\n" + "=" * 80)
-    print("🚀 READY FOR FRONTEND DEVELOPMENT?")
+    print(" READY FOR FRONTEND DEVELOPMENT?")
     print("=" * 80)
     
     requirements_met = all([
@@ -440,17 +440,17 @@ def main():
     ])
     
     if requirements_met:
-        print("\n✅ ALL SYSTEMS GO! Backend is ready for frontend integration.")
+        print("\n ALL SYSTEMS GO! Backend is ready for frontend integration.")
         print("\nYou can now proceed to Phase 7: Frontend Foundation")
     else:
-        print("\n⚠️  Some issues detected. Please fix them before frontend development.")
+        print("\n  Some issues detected. Please fix them before frontend development.")
         print("\nCommon fixes:")
         print("1. Start server: python -m uvicorn app.main:app --reload")
         print("2. Create superadmin if missing")
         print("3. Upload and process a PDF")
         print("4. Install missing packages: pip install -r requirements.txt")
     
-    print("\n📞 Need help with any specific issue?")
+    print("\n Need help with any specific issue?")
     print("1. Database issues - Check tables exist")
     print("2. Import errors - Install missing packages")
     print("3. Chat not working - Process PDF and create embeddings")
@@ -462,6 +462,6 @@ if __name__ == "__main__":
     except KeyboardInterrupt:
         print("\n\nDiagnostic interrupted.")
     except Exception as e:
-        print(f"\n❌ Diagnostic failed: {e}")
+        print(f"\n Diagnostic failed: {e}")
         import traceback
         traceback.print_exc()
